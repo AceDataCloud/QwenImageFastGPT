@@ -83,13 +83,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataQwenImage',
-    version: '0.2.1',
+    version: '0.2.2',
     name: { en: 'Ace Data Cloud Qwen Image', 'zh-CN': 'Ace Data Cloud Qwen Image 图像' },
     description: {
       en: 'Generate image with Qwen Image through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Qwen Image 图像生成并查询同一任务。'
     },
-    versionDescription: { en: 'Align API limits and task status handling', 'zh-CN': '对齐 API 限制和任务状态处理' },
+    versionDescription: { en: 'Use product artwork for the plugin icon', 'zh-CN': '使用产品专属图标' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/QwenImageFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/QwenImageFastGPT#quick-start',
