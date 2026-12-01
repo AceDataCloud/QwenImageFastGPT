@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-qwen-image",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Ace Data Cloud Qwen Image tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",
@@ -17,7 +17,7 @@
     "@fastgpt-plugin/sdk-factory": "0.0.1",
     "typescript": "5.9.3",
     "vitest": "4.0.18",
-    "zod": "4.3.6"
+    "zod": "4.6.6"
   },
   "engines": {
     "node": ">=22",
