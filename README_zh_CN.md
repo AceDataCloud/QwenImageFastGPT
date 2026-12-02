@@ -1,17 +1,17 @@
 # Ace Data Cloud Qwen Image 图像 for FastGPT
 
-[English guide](README.md) · [当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=qwenimagefastgpt_readme_pricing)
+[English guide](README.md) · [当前价格](https://platform.acedata.cloud/models)
 
 本插件把生成操作与单项／批量任务查询分开。生成只提交一次；之后只查询原 taskId。返回 pending 或工作流显示成功，都不代表媒体文件已完成。
 
 ## 从零开始
 
-1. 使用 FastGPT 4.15 或更新版本。上架后在插件市场搜索 **Ace Data Cloud Qwen Image**，核对作者是 **Ace Data Cloud**。上架前，企业版或自部署管理员可构建并上传本仓库的 .pkg；FastGPT 云服务目前不支持用户直接上传自定义插件。
-2. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=qwenimagefastgpt_readme_api_key)，打开 **General Application**，确认 Qwen Image 权限、余额和当期价格。点击下图 **1** 复制密钥，或选择 **2 Manage Keys → Create** 新建 FastGPT 专用密钥。若开启 Allowed APIs，同时允许 /qwen-image/images and /qwen-image/tasks。在 FastGPT 插件配置的 **Ace Data Cloud API key** 只填令牌本身，不加 Bearer 或引号。
+1. 使用 FastGPT 4.15 或更新版本。在插件市场搜索 **Ace Data Cloud Qwen Image**，核对作者为 **Ace Data Cloud** 后安装。自部署的管理员也可构建并上传本仓库的 `.pkg`。
+2. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications)，打开 **General Application**，确认 Qwen Image 权限、余额和当期价格。点击下图 **1** 复制密钥，或选择 **2 Manage Keys → Create** 新建 FastGPT 专用密钥。若开启 Allowed APIs，同时允许 /qwen-image/images and /qwen-image/tasks。在 FastGPT 插件配置的 **Ace Data Cloud API key** 只填令牌本身，不加 Bearer 或引号。
 
 ![Ace Data Cloud 的真实应用密钥界面，密钥已遮挡](assets/get-api-key-en.png)
 
-3. 在 **Studio → Create Agent → Workflow** 新建工作流。从 **System Tools** 添加 **Ace Data Cloud Qwen Image / Generate image** 和 **Retrieve task**，激活两个工具并选择已配置的 **System secret**。连接 **Process starts → Generate image → Retrieve task → Basic / Assigned Reply**。生成工具按下表填写，其余留空：
+3. 在 **Studio → Create Agent → Workflow** 新建工作流。从 **System Tools** 添加 **Ace Data Cloud Qwen Image / Generate or edit image** 和 **Retrieve task**，激活两个工具并选择已配置的 **System secret**。连接 **Process starts → Generate or edit image → Retrieve task → Basic / Assigned Reply**。生成工具按下表填写，其余留空：
 
 | 字段 | 首次运行值 |
 |---|---|
@@ -20,9 +20,11 @@
 | N | 1 |
 | Watermark | false |
 
+0.2.4 或更高版本在省略这些字段时会使用以上默认值。编辑图片时填写 1–3 张 HTTPS **Reference image URLs**，并用提示词描述修改；输入图片数量影响价格。提示词增强、思考、反向提示词及种子参数参照 [Qwen Image API](https://platform.acedata.cloud/api/v1/apis/d0b8a0b6-9471-4c53-aad2-290e68b2ebdb/)，`agent` 增强仅适用于文生图。
+
 **Prompt**：A single blue paper sphere on a cream background, studio product photograph, no text.
 
-4. 查询工具的 **Task ID** 选择 **Variable Reference → Generate image → Task ID**。在 **Assigned Reply** 中用变量选择器插入查询工具的 status、success、taskId、mediaUrls 和 costCredits。选择 **Save Only**，再用 **Run Preview** 执行一次。若结果为 pending，保存 taskId；之后新建 **Process starts → Retrieve task → Basic / Assigned Reply** 工作流，只填同一个 Task ID 查询。重跑生成工作流会再次提交并计费。
+4. 查询工具的 **Task ID** 选择 **Variable Reference → Generate or edit image → Task ID**。在 **Assigned Reply** 中用变量选择器插入查询工具的 status、success、taskId、mediaUrls 和 costCredits。选择 **Save Only**，再用 **Run Preview** 执行一次。若结果为 pending，保存 taskId；之后新建 **Process starts → Retrieve task → Basic / Assigned Reply** 工作流，只填同一个 Task ID 查询。重跑生成工作流会再次提交并计费。
 5. status=succeeded 且 success=true 后打开 mediaUrls。用 taskId 在 Ace Data Cloud 请求记录核对调用与 Credits；实际套餐换算与价格以当期为准。
 
 以下 FastGPT 截图展示插件安装，以及**通过 FastGPT 只读查询此前已生成的任务**；并非新发起的 FastGPT 生成。

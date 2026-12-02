@@ -27,30 +27,46 @@ const outputSchema = z.object({
   costCredits: z.number().nullable().meta({ title: 'Reported Credits' } satisfies OutputSchemaMetaType)
 });
 
+const httpsUrl = z.string().trim().url().startsWith('https://').meta({ format: 'uri' });
+const generateInput = z.object({
+  prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', description: 'Generation prompt or editing instruction.', isToolParam: true } satisfies InputSchemaMetaType),
+  model: z.string().trim().min(1).max(256).default('qwen-image-3.0').meta({ title: 'Model' } satisfies InputSchemaMetaType),
+  size: z.string().trim().min(1).max(256).default('1024*1024').meta({ title: 'Size' } satisfies InputSchemaMetaType),
+  n: z.number().int().min(1).max(6).default(1).meta({ title: 'N' } satisfies InputSchemaMetaType),
+  watermark: z.boolean().default(false).meta({ title: 'Watermark' } satisfies InputSchemaMetaType),
+  imageUrls: z.array(httpsUrl).min(1).max(3).optional().meta({ title: 'Reference image URLs', description: 'Optional 1–3 HTTPS images for editing; input images affect the price.' } satisfies InputSchemaMetaType),
+  promptExtend: z.boolean().optional().meta({ title: 'Prompt enhancement' } satisfies InputSchemaMetaType),
+  promptExtendMode: z.enum(['direct', 'agent']).optional().meta({ title: 'Prompt enhancement mode', description: 'Agent mode is for text-to-image only.' } satisfies InputSchemaMetaType),
+  enableThinking: z.boolean().optional().meta({ title: 'Enhanced reasoning' } satisfies InputSchemaMetaType),
+  negativePrompt: z.string().trim().min(1).optional().meta({ title: 'Negative prompt' } satisfies InputSchemaMetaType),
+  seed: z.number().int().min(0).max(2147483647).optional().meta({ title: 'Seed' } satisfies InputSchemaMetaType),
+}).superRefine((input, ctx) => {
+  if (input.imageUrls?.length && input.promptExtendMode === 'agent') {
+    ctx.addIssue({ code: 'custom', path: ['promptExtendMode'], message: 'Agent mode is only available for text-to-image.' });
+  }
+});
+
 const generateHandler = createToolHandler({
-  inputSchema: z.object({
-    prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    model: z.string().trim().min(1).max(256).default('qwen-image-3.0').meta({ title: 'Model' } satisfies InputSchemaMetaType),
-    size: z.string().trim().min(1).max(256).default('1024*1024').meta({ title: 'Size' } satisfies InputSchemaMetaType),
-    n: z.number().int().min(1).max(6).default(1).meta({ title: 'N' } satisfies InputSchemaMetaType),
-    watermark: z.boolean().default(false).meta({ title: 'Watermark' } satisfies InputSchemaMetaType),
-  }),
+  inputSchema: generateInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => submitGeneration(input, ctx.secrets?.apiKey ?? '')
+  // FastGPT can invoke handlers without first applying schema defaults or validation.
+  handler: async (input, ctx) => submitGeneration(generateInput.parse(input), ctx.secrets?.apiKey ?? '')
+});
+
+const retrieveInput = z.object({
+  taskId: z.string().trim().min(1).meta({
+    title: 'Task ID',
+    description: 'Bind to Generate → Task ID. Querying this ID does not generate again.',
+    isToolParam: true
+  } satisfies InputSchemaMetaType)
 });
 
 const retrieveHandler = createToolHandler({
-  inputSchema: z.object({
-    taskId: z.string().trim().min(1).meta({
-      title: 'Task ID',
-      description: 'Bind to Generate → Task ID. Querying this ID does not generate again.',
-      isToolParam: true
-    } satisfies InputSchemaMetaType)
-  }),
+  inputSchema: retrieveInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => retrieveTask(input.taskId, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => retrieveTask(retrieveInput.parse(input).taskId, ctx.secrets?.apiKey ?? '')
 });
 
 const batchOutputSchema = z.object({
@@ -68,28 +84,30 @@ const batchOutputSchema = z.object({
   })).meta({ title: 'Tasks' } satisfies OutputSchemaMetaType)
 });
 
+const batchInput = z.object({
+  taskIds: z.array(z.string().trim().min(1)).min(1).max(20).meta({
+    title: 'Task IDs',
+    description: 'Existing task IDs only. Batch retrieval never submits a new generation.'
+  } satisfies InputSchemaMetaType)
+});
+
 const batchHandler = createToolHandler({
-  inputSchema: z.object({
-    taskIds: z.array(z.string().trim().min(1)).min(1).max(20).meta({
-      title: 'Task IDs',
-      description: 'Existing task IDs only. Batch retrieval never submits a new generation.'
-    } satisfies InputSchemaMetaType)
-  }),
+  inputSchema: batchInput,
   outputSchema: batchOutputSchema,
   secretSchema,
-  handler: async (input, ctx) => retrieveTasks(input.taskIds, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => retrieveTasks(batchInput.parse(input).taskIds, ctx.secrets?.apiKey ?? '')
 });
 
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataQwenImage',
-    version: '0.2.3',
+    version: '0.2.4',
     name: { en: 'Ace Data Cloud Qwen Image', 'zh-CN': 'Ace Data Cloud Qwen Image 图像' },
     description: {
-      en: 'Generate image with Qwen Image through Ace Data Cloud and retrieve the same task.',
-      'zh-CN': '通过 Ace Data Cloud Qwen Image 图像生成并查询同一任务。'
+      en: 'Generate or edit images with Qwen Image through Ace Data Cloud and retrieve the same task.',
+      'zh-CN': '通过 Ace Data Cloud Qwen Image 生成或编辑图像并查询同一任务。'
     },
-    versionDescription: { en: 'Update bundled Zod to 4.6.6', 'zh-CN': '升级包内 Zod 至 4.6.6' },
+    versionDescription: { en: 'Honor host defaults and add image editing inputs', 'zh-CN': '兼容宿主默认值并支持图像编辑' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/QwenImageFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/QwenImageFastGPT#quick-start',
@@ -100,8 +118,8 @@ export default defineToolSet({
   children: [
     {
       id: 'generate',
-      name: { en: 'Generate image', 'zh-CN': '生成Qwen Image 图像' },
-      description: { en: 'Submit one Qwen Image generation and return its task ID.', 'zh-CN': '提交一次Qwen Image 图像生成并返回任务 ID。' },
+      name: { en: 'Generate or edit image', 'zh-CN': '生成或编辑 Qwen Image 图像' },
+      description: { en: 'Submit one Qwen Image generation or edit and return its task ID.', 'zh-CN': '提交一次 Qwen Image 图像生成或编辑并返回任务 ID。' },
       toolDescription: 'Submit once. Do not call again to check a pending task.',
       handler: generateHandler
     },

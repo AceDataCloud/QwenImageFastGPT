@@ -13,6 +13,12 @@ export type GenerateInput = {
   size: string;
   n: number;
   watermark: boolean;
+  imageUrls?: string[] | undefined;
+  promptExtend?: boolean | undefined;
+  promptExtendMode?: 'direct' | 'agent' | undefined;
+  enableThinking?: boolean | undefined;
+  negativePrompt?: string | undefined;
+  seed?: number | undefined;
 };
 
 const GENERATE_PATH = '/qwen-image/images';
@@ -109,6 +115,12 @@ export async function submitGeneration(input: GenerateInput, apiKey: string): Pr
     size: input.size,
     n: input.n,
     watermark: input.watermark,
+    ...(input.imageUrls ? { image_urls: input.imageUrls } : {}),
+    ...(input.promptExtend !== undefined ? { prompt_extend: input.promptExtend } : {}),
+    ...(input.promptExtendMode ? { prompt_extend_mode: input.promptExtendMode } : {}),
+    ...(input.enableThinking !== undefined ? { enable_thinking: input.enableThinking } : {}),
+    ...(input.negativePrompt ? { negative_prompt: input.negativePrompt } : {}),
+    ...(input.seed !== undefined ? { seed: input.seed } : {}),
     async: true,
   };
   const body = await post(GENERATE_PATH, apiKey, payload);

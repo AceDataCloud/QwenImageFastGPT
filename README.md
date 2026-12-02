@@ -1,22 +1,22 @@
 # Ace Data Cloud Qwen Image for FastGPT
 
-Generate image and retrieve the result in a FastGPT workflow. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=qwenimagefastgpt_readme_pricing)
+Generate image and retrieve the result in a FastGPT workflow. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models)
 
 ## Quick start
 
 ### 1. Install
 
-Use FastGPT 4.15 or later. Once published, search FastGPT Marketplace for **Ace Data Cloud Qwen Image** and verify the author is **Ace Data Cloud**. Before listing, a business or self-hosted administrator can build and upload this repository's .pkg. FastGPT Cloud does not currently allow direct custom plugin uploads.
+Use FastGPT 4.15 or later. In FastGPT Marketplace, search for **Ace Data Cloud Qwen Image** by **Ace Data Cloud** and install the plugin. Self-hosted administrators can also build and upload this repository's `.pkg`.
 
 ### 2. Get an API key
 
-Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=qwenimagefastgpt_readme_api_key), open **General Application**, and confirm **Qwen Image** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /qwen-image/images and /qwen-image/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
+Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications), open **General Application**, and confirm **Qwen Image** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /qwen-image/images and /qwen-image/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
 
 ![Actual Ace Data Cloud application screen with the key redacted](assets/get-api-key-en.png)
 
 ### 3. Build the first workflow
 
-In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Ace Data Cloud Qwen Image / Generate image** and **Retrieve task**. Activate both tools with the configured **System secret**. Connect **Process starts → Generate image → Retrieve task → Basic / Assigned Reply**. Enter:
+In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Ace Data Cloud Qwen Image / Generate or edit image** and **Retrieve task**. Activate both tools with the configured **System secret**. Connect **Process starts → Generate or edit image → Retrieve task → Basic / Assigned Reply**. Enter:
 
 | Generate field | First-run value |
 |---|---|
@@ -25,9 +25,11 @@ In **Studio → Create Agent → Workflow**, start with **Process starts**. From
 | N | 1 |
 | Watermark | false |
 
+Version 0.2.4 or later applies these defaults when omitted. For editing, provide 1–3 HTTPS **Reference image URLs** and describe the edit in the prompt. Input images affect the price. Optional prompt enhancement, thinking, negative prompt and seed controls follow the [Qwen Image API](https://platform.acedata.cloud/api/v1/apis/d0b8a0b6-9471-4c53-aad2-290e68b2ebdb/); `agent` enhancement is text-to-image only.
+
 **Prompt**: A single blue paper sphere on a cream background, studio product photograph, no text.
 
-For **Retrieve task → Task ID**, choose **Variable Reference → Generate image → Task ID**. In **Assigned Reply**, insert the Retrieve task outputs (status, success, taskId, mediaUrls, and costCredits) with the variable picker. Choose **Save Only**, then **Run Preview** once. If status is pending, save taskId. To check later, create a separate **Process starts → Retrieve task → Basic / Assigned Reply** workflow and enter that same ID. Running the generation workflow again submits and bills another generation.
+For **Retrieve task → Task ID**, choose **Variable Reference → Generate or edit image → Task ID**. In **Assigned Reply**, insert the Retrieve task outputs (status, success, taskId, mediaUrls, and costCredits) with the variable picker. Choose **Save Only**, then **Run Preview** once. If status is pending, save taskId. To check later, create a separate **Process starts → Retrieve task → Basic / Assigned Reply** workflow and enter that same ID. Running the generation workflow again submits and bills another generation.
 
 When status is succeeded and success is true, open a link from mediaUrls. Match the task ID and reported Credits with Ace Data Cloud request history; pricing and your package exchange rate may change.
 
@@ -71,4 +73,4 @@ Local secret files are ignored by Git. Do not publish them.
 | 429 | Wait and lower concurrency; never enable automatic paid generation retries. |
 | timeout / 5xx / failed | Inspect the original task and request history before resubmitting. Give support the task or trace ID, never your key. |
 
-The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=qwenimagefastgpt_readme_pricing). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/QwenImageFastGPT/issues).
+The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/QwenImageFastGPT/issues).
